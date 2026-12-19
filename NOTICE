@@ -1,0 +1,17 @@
+Water Meter AI Lite
+
+The optional PP-OCRv5 English mobile recognition ONNX model bundled with the
+Home Assistant app is published by PaddlePaddle and is identified as Apache-2.0
+at https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec_onnx.
+Its license copy and model attribution are in
+water_meter_ai_lite/app/training/models/.
+
+Runtime packages are installed from PyPI, not copied into the source tree:
+NumPy uses BSD-3-Clause and additional bundled notices; the OpenCV Python
+wrapper is MIT while OpenCV is Apache-2.0, and its wheels include FFmpeg under
+LGPL-2.1; ONNX Runtime is MIT. Their upstream license and third-party notice
+files accompany installed distributions. See THIRD_PARTY_NOTICES.md.
+
+This project is not affiliated with or endorsed by Home Assistant, Espressif,
+Kamstrup, or PaddlePaddle. Product and company names are used only to describe
+compatibility.

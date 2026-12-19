@@ -1,0 +1,56 @@
+title: Water Meter AI Lite
+views:
+  - title: Water
+    path: water
+    icon: mdi:water
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: entities
+            title: Current reading
+            entities:
+              - entity: sensor.water_meter_ai_lite_samlet_vandforbrug
+                name: Total meter reading
+              - entity: sensor.water_meter_ai_lite_vandforbrug_i_dag
+                name: Usage today
+              - entity: sensor.water_meter_ai_lite_aktuelt_flow
+                name: Current flow
+              - entity: sensor.water_meter_ai_lite_aflaesningsstatus
+                name: Reading status
+          - type: entities
+            title: Monitoring
+            entities:
+              - entity: binary_sensor.water_meter_ai_lite_mulig_vandlaekage
+                name: Possible sustained-flow leak
+              - entity: sensor.water_meter_ai_lite_laekageovervagning
+                name: Leak monitoring status
+              - entity: sensor.water_meter_ai_lite_fallback_status
+                name: Fallback status
+              - entity: sensor.water_meter_ai_lite_gemte_microsd_billeder
+                name: Archived images
+      - type: grid
+        cards:
+          - type: history-graph
+            title: Meter and flow history
+            hours_to_show: 24
+            entities:
+              - entity: sensor.water_meter_ai_lite_samlet_vandforbrug
+              - entity: sensor.water_meter_ai_lite_aktuelt_flow
+          - type: statistics-graph
+            title: Daily water usage
+            chart_type: bar
+            period: day
+            stat_types:
+              - change
+            entities:
+              - entity: sensor.water_meter_ai_lite_samlet_vandforbrug
+                name: Water
+      - type: grid
+        cards:
+          - type: markdown
+            content: >
+              Review OCR proposals against the physical meter. Archive times
+              use the Home Assistant time zone. For setup and calibration, see
+              the project installation and user guides.

@@ -1,0 +1,203 @@
+esphome:
+  name: water-meter-cam
+  friendly_name: Water Meter Camera
+  project:
+    name: local.water_meter_ai_lite
+    version: "2.0.7"
+  includes:
+    - water_meter_sd.h
+  libraries:
+    - FS
+    - SD_MMC
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: water_meter_sd::schedule_initialize();
+
+esp32:
+  board: esp32cam
+  framework:
+    type: arduino
+    sdkconfig_options:
+      CONFIG_VFS_SUPPORT_DIR: y
+
+psram:
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret water_meter_api_key
+
+ota:
+  - platform: esphome
+    password: !secret water_meter_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 10min
+  on_connect:
+    - then:
+        - lambda: water_meter_sd::start_gallery_server();
+  ap:
+    ssid: "Water-Meter-Camera-Recovery"
+    password: !secret water_meter_ap_password
+
+captive_portal:
+
+i2c:
+  - id: camera_i2c
+    sda: GPIO26
+    scl: GPIO27
+
+esp32_camera:
+  id: meter_camera
+  name: Water Meter Camera
+  external_clock:
+    pin: GPIO0
+    frequency: 20MHz
+  i2c_id: camera_i2c
+  data_pins: [GPIO5, GPIO18, GPIO19, GPIO21, GPIO36, GPIO39, GPIO34, GPIO35]
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22
+  power_down_pin: GPIO32
+  resolution: 800x600
+  jpeg_quality: 10
+  idle_framerate: 0 fps
+  max_framerate: 1 fps
+  capture_delay: 800ms
+  ae_level: 0
+  aec_mode: auto
+  aec2: true
+  agc_mode: auto
+  agc_gain_ceiling: 16x
+  wb_mode: auto
+  vertical_flip: true
+  horizontal_mirror: false
+  on_capture_start:
+    - then:
+        - output.set_level:
+            id: camera_flash_output
+            level: !lambda "return water_meter_sd::flash_level();"
+        - lambda: water_meter_sd::capture_start();
+  on_capture_end:
+    - then:
+        - output.turn_off: camera_flash_output
+        - lambda: water_meter_sd::capture_end();
+  on_image:
+    - then:
+        - lambda: |-
+            water_meter_sd::queue_save(image.data, image.length,
+                                       static_cast<uint32_t>(id(camera_time).now().timestamp));
+
+time:
+  - platform: sntp
+    id: camera_time
+    timezone: UTC
+    servers:
+      - 0.dk.pool.ntp.org
+      - 1.dk.pool.ntp.org
+
+esp32_camera_web_server:
+  - port: 8080
+    mode: snapshot
+
+output:
+  - platform: ledc
+    pin: GPIO4
+    id: camera_flash_output
+    channel: 2
+    frequency: 5kHz
+
+light:
+  - platform: monochromatic
+    output: camera_flash_output
+    name: "Water Meter Camera Light"
+    id: camera_light
+    restore_mode: ALWAYS_OFF
+
+number:
+  - platform: template
+    name: "Water Meter LED Brightness"
+    id: camera_led_brightness
+    initial_value: 50
+    min_value: 0
+    max_value: 100
+    step: 1
+    unit_of_measurement: "%"
+    optimistic: true
+    set_action:
+      - lambda: |-
+          water_meter_sd::set_led_level(x / 100.0f);
+      - light.turn_on:
+          id: camera_light
+          brightness: !lambda "return x / 100.0f;"
+  - platform: template
+    name: "Water Meter Exposure Compensation"
+    id: camera_exposure_compensation
+    initial_value: 0
+    min_value: -2
+    max_value: 2
+    step: 1
+    optimistic: true
+    set_action:
+      - lambda: |-
+          id(meter_camera).set_ae_level((int) x);
+          id(meter_camera).update_camera_parameters();
+
+sensor:
+  - platform: template
+    name: "Water Meter SD Capacity"
+    id: sd_capacity_gb
+    unit_of_measurement: GB
+    accuracy_decimals: 2
+    update_interval: 300s
+    lambda: return water_meter_sd::capacity() / 1073741824.0f;
+  - platform: template
+    name: "Water Meter SD Used"
+    id: sd_used_gb
+    unit_of_measurement: GB
+    accuracy_decimals: 2
+    update_interval: 300s
+    lambda: return water_meter_sd::used() / 1073741824.0f;
+  - platform: template
+    name: "Water Meter SD Free"
+    id: sd_free_gb
+    unit_of_measurement: GB
+    accuracy_decimals: 2
+    update_interval: 300s
+    lambda: return water_meter_sd::free() / 1073741824.0f;
+  - platform: template
+    name: "Water Meter SD Images"
+    id: sd_image_count
+    unit_of_measurement: images
+    accuracy_decimals: 0
+    update_interval: 300s
+    lambda: return water_meter_sd::count();
+
+text_sensor:
+  - platform: template
+    name: "Water Meter SD Oldest Image"
+    id: sd_oldest_image
+    update_interval: 300s
+    lambda: return std::string(water_meter_sd::oldest().c_str());
+  - platform: template
+    name: "Water Meter SD Error"
+    id: sd_error
+    update_interval: 300s
+    lambda: return std::string(water_meter_sd::error().c_str());
+
+binary_sensor:
+  - platform: template
+    name: "Water Meter Camera LED Active"
+    id: camera_led_active
+
+interval:
+  - interval: 1s
+    then:
+      - binary_sensor.template.publish:
+          id: camera_led_active
+          state: !lambda "return water_meter_sd::led_active();"

@@ -1,0 +1,9 @@
+type: custom:water-meter-archive-card
+camera: camera.water_meter_ai_lite_seneste_billede_i_sd_arkivet
+date: select.water_meter_ai_lite_dato_i_sd_billedarkiv
+previous: button.water_meter_ai_lite_forrige_billede_i_sd_arkiv
+next: button.water_meter_ai_lite_naeste_billede_i_sd_arkiv
+oldest: button.water_meter_ai_lite_aeldste_billede_i_sd_arkiv
+newest: button.water_meter_ai_lite_nyeste_billede_i_sd_arkiv
+image_count_entity: sensor.water_meter_ai_lite_gemte_microsd_billeder
+archive_status_entity: sensor.water_meter_ai_lite_microsd_status

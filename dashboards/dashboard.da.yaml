@@ -1,0 +1,56 @@
+title: Water Meter AI Lite
+views:
+  - title: Vand
+    path: vand
+    icon: mdi:water
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: entities
+            title: Aktuel måling
+            entities:
+              - entity: sensor.water_meter_ai_lite_samlet_vandforbrug
+                name: Samlet målerstand
+              - entity: sensor.water_meter_ai_lite_vandforbrug_i_dag
+                name: Forbrug i dag
+              - entity: sensor.water_meter_ai_lite_aktuelt_flow
+                name: Aktuelt flow
+              - entity: sensor.water_meter_ai_lite_aflaesningsstatus
+                name: Aflæsningsstatus
+          - type: entities
+            title: Overvågning
+            entities:
+              - entity: binary_sensor.water_meter_ai_lite_mulig_vandlaekage
+                name: Mulig lækage ved vedvarende flow
+              - entity: sensor.water_meter_ai_lite_laekageovervagning
+                name: Lækageovervågning
+              - entity: sensor.water_meter_ai_lite_fallback_status
+                name: Fallback-status
+              - entity: sensor.water_meter_ai_lite_gemte_microsd_billeder
+                name: Arkiverede billeder
+      - type: grid
+        cards:
+          - type: history-graph
+            title: Måler- og flowhistorik
+            hours_to_show: 24
+            entities:
+              - entity: sensor.water_meter_ai_lite_samlet_vandforbrug
+              - entity: sensor.water_meter_ai_lite_aktuelt_flow
+          - type: statistics-graph
+            title: Dagligt vandforbrug
+            chart_type: bar
+            period: day
+            stat_types:
+              - change
+            entities:
+              - entity: sensor.water_meter_ai_lite_samlet_vandforbrug
+                name: Vand
+      - type: grid
+        cards:
+          - type: markdown
+            content: >
+              Kontrollér OCR-forslag mod den fysiske måler. Arkivets tidspunkter
+              bruger Home Assistants tidszone. Se installations- og
+              brugervejledningen for opsætning og kalibrering.

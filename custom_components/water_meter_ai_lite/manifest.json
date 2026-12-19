@@ -1,0 +1,1 @@
+{"domain":"water_meter_ai_lite","name":"Water Meter AI Lite","version":"1.0.0-beta.1","documentation":"https://github.com/walkera60/water-meter-ai-lite","issue_tracker":"https://github.com/walkera60/water-meter-ai-lite/issues","requirements":[],"codeowners":["@walkera60"],"config_flow":true,"iot_class":"local_polling"}

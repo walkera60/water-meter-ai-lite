@@ -1,0 +1,29 @@
+chart_data:
+  name: Vanddiagramdata
+  description: Henter historiske vandforbrugs- og omkostningsdata til dashboardgrafer.
+  fields:
+    period:
+      name: Periode
+      description: Tidsintervallet, som grafen skal vise.
+      required: true
+      selector:
+        select:
+          options:
+            - label: Seneste 24 timer
+              value: last24h
+            - label: Seneste 30 dage
+              value: last30d
+            - label: Seneste 12 uger
+              value: last12w
+            - label: Seneste 12 måneder
+              value: last12m
+            - label: Kalenderår
+              value: calendar_year
+            - label: År til år
+              value: year_to_year
+    selected:
+      name: Valgt dato eller periode
+      description: Valgfrit lokalt datovalg for grafens historiske navigation.
+      required: false
+      selector:
+        text:
